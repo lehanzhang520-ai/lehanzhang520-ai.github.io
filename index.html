@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lehan Zhang — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet, exact, gallery-white; a portfolio that lets one object speak.
+IDEA: an exhibition wall label beside a single chrome sculpture.
+PICTURE: a polished-chrome head floating centre, turning toward the visitor.
+COLOUR and TYPE: white, black, one mid grey; condensed grotesk, all caps.
+LAYOUT: five fixed zones on one screen (bio top, contact left, application bottom-left, entry bottom-right, head centre); works = typographic index.
+*/
+:root{color-scheme:light;--bg:#fff;--ink:#0d0d0d;--grey:#8a8a8a;--line:#e4e4e4;--ease:cubic-bezier(.65,0,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Archivo","Arial Narrow",Arial,sans-serif;font-stretch:72%;font-weight:400;font-size:15px;line-height:1.3;text-transform:uppercase;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.g{color:var(--grey)}
+.view{position:fixed;inset:0;overflow-y:auto;background:var(--bg);z-index:1;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s .9s}
+.view.on{z-index:2;opacity:1;visibility:visible;transform:none;transition:opacity .7s var(--ease) .15s,transform .9s var(--ease) .15s,visibility 0s}
+.pad{padding:clamp(16px,2.2vw,32px)}
+
+/* HOME */
+#home{overflow:hidden}
+#stage{position:absolute;inset:0;z-index:0}
+#stage canvas{display:block;width:100%;height:100%}
+.bio{position:relative;z-index:2;margin:0;padding:clamp(18px,2vw,40px) clamp(14px,1.4vw,28px) 0;font-size:clamp(13px,1.13vw,24px);line-height:1.2;letter-spacing:0}
+.contact{position:absolute;left:clamp(14px,1.4vw,28px);top:50%;z-index:2;font-size:clamp(10px,.72vw,15px);line-height:1.3}
+.contact a{border-bottom:1px solid transparent;transition:border-color .3s}
+.contact a:hover{border-color:currentColor}
+.apply{position:absolute;left:clamp(14px,1.4vw,28px);bottom:clamp(12px,1.25vw,26px);z-index:2;font-size:clamp(10px,.72vw,15px);line-height:1.3}
+.enter{position:absolute;right:clamp(14px,1.4vw,28px);bottom:clamp(12px,1.25vw,26px);z-index:2;font-size:clamp(13px,1.13vw,24px);display:inline-flex;gap:.35em;align-items:baseline;padding:6px 0;overflow:hidden}
+.enter span{position:relative}
+.enter span::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.enter:hover span::after{transform:scaleX(1);transform-origin:left}
+.enter i{font-style:normal;display:inline-block;transition:transform .5s var(--ease)}
+.enter:hover i{transform:translate(3px,-3px)}
+.note{position:absolute;left:50%;bottom:clamp(16px,2.2vw,32px);transform:translateX(-50%);z-index:2;font-size:11px;color:var(--grey);text-align:center;white-space:nowrap}
+.fallback{position:absolute;inset:0;display:none;place-items:center;font-size:12px;color:var(--grey)}
+
+/* WORKS */
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:baseline;gap:16px;background:var(--bg);font-size:14px}
+.bar a:hover{color:var(--grey)}
+.modes{display:flex;gap:.6em}
+.modes .off{color:#c4c4c4;cursor:default}
+.idx{list-style:none;margin:0;padding:clamp(28px,6vh,72px) clamp(16px,2.2vw,32px) 18vh}
+.idx li{border-top:1px solid var(--line)}
+.idx li:last-child{border-bottom:1px solid var(--line)}
+.idx a{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:.18em 0 .1em;transition:color .35s}
+.idx .n{font-size:13px;color:var(--grey);align-self:center}
+.idx .t{font-size:clamp(34px,6.4vw,112px);line-height:.92;font-weight:700;font-stretch:62%;letter-spacing:-.015em}
+.idx .m{font-size:13px;color:var(--grey);text-align:right;align-self:center;max-width:22ch}
+.idx:hover a{color:#cfcfcf}
+.idx:hover a:hover{color:var(--ink)}
+.prev{position:fixed;left:0;top:0;z-index:6;width:clamp(220px,24vw,380px);aspect-ratio:4/3;pointer-events:none;opacity:0;transition:opacity .35s;background:#efefef;overflow:hidden}
+.prev.on{opacity:1}
+.prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.prev img.on{opacity:1}
+.prev .empty{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--grey);opacity:0;transition:opacity .3s}
+.prev .empty.on{opacity:1}
+
+/* PROJECT */
+.ptitle{font-size:clamp(40px,7.4vw,128px);line-height:.9;font-weight:700;font-stretch:62%;margin:clamp(28px,6vh,72px) 0 clamp(20px,4vh,40px);letter-spacing:-.01em;text-wrap:balance}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;border-top:1px solid var(--ink);padding-top:12px;font-size:14px;max-width:1100px}
+.meta b{display:block;font-weight:400;color:var(--grey);font-size:12px;margin-bottom:2px}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:24px;border-top:1px solid var(--line);padding:18px 0 26px;max-width:1100px;margin-top:28px}
+.sec h3{margin:0;font-weight:400;font-size:13px;color:var(--grey)}
+.sec p,.sec li{margin:0 0 .7em;font-size:16px;line-height:1.45;text-transform:none;font-stretch:85%;max-width:68ch}
+.sec ul{margin:0;padding-left:1.1em}
+.media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1100px;margin-top:28px}
+.media figure{margin:0}
+.media figure.wide{grid-column:1/-1}
+.media img,.media video{width:100%;display:block;background:#f2f2f2}
+.media video{background:#000}
+.media .mp{grid-column:1/-1;margin:0 0 6px;max-width:760px;font-size:14px;line-height:1.55;text-transform:none}
+.media .mh{grid-column:1/-1;margin:36px 0 4px;font-size:13px;letter-spacing:.02em}
+.media figcaption{font-size:12px;color:var(--grey);margin-top:6px;text-transform:none;font-stretch:85%}
+.todo{border:1px dashed #cfcfcf;color:var(--grey);font-size:12px;padding:28px;text-align:center;max-width:1100px;margin-top:28px}
+.pnav{display:flex;justify-content:space-between;gap:16px;max-width:1100px;margin:56px 0 24px;font-size:14px;border-top:1px solid var(--ink);padding-top:12px}
+.pnav a:hover{color:var(--grey)}
+
+@media (max-width:760px){
+  .bio{font-size:14px}
+  .contact{top:auto;bottom:168px}
+  .enter{right:auto;left:16px;bottom:112px}
+  .apply{font-size:12px}
+  .note{display:none}
+  .idx a{grid-template-columns:2.2em minmax(0,1fr)}
+  .idx .m{display:none}
+  .prev{display:none}
+  .meta{grid-template-columns:minmax(0,1fr)}
+  .sec{grid-template-columns:minmax(0,1fr);gap:6px}
+  .media{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.view,.view.on{transition:opacity .2s,visibility 0s}.view{transform:none}}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<section id="home" class="view on" aria-label="Home">
+  <div id="stage" aria-hidden="true"></div>
+  <div class="fallback" id="fallback">3D view needs WebGL: please enable hardware acceleration in your browser</div>
+  <p class="bio" id="bio"></p>
+  <div class="contact">CONTACT<br><a href="mailto:lehanzhang520@gmail.com">LEHANZHANG520@GMAIL.COM</a></div>
+  <div class="apply" id="apply"></div>
+  <a class="enter" href="#work"><span>VIEW MY WORK</span><i>↗</i></a>
+</section>
+
+<section id="work" class="view" aria-label="Selected works">
+  <div class="bar pad">
+    <a href="#home">LEHAN ZHANG</a>
+    <span>SELECTED WORKS</span>
+    <span class="modes"><span>LIST</span><span class="off">/ GRID</span><span class="off">/ GALLERY</span></span>
+  </div>
+  <ul class="idx" id="idx"></ul>
+  <div class="prev" id="prev"><div class="empty" id="prevEmpty">Images to come</div></div>
+</section>
+
+<section id="project" class="view" aria-label="Project">
+  <div class="bar pad"><a href="#work">← ALL WORKS</a><a href="#home">LEHAN ZHANG</a></div>
+  <article class="pad" id="pbody"></article>
+</section>
+
+<script>
+/* ===== EDITABLE CONTENT ===== */
+window.SITE = {
+  bio: 'LEHAN ZHANG IS AN ARTIST, DESIGNER, AND PRACTICE-BASED RESEARCHER WORKING ACROSS DIGITAL THEATRE, INTERACTIVE MEDIA, AND IMMERSIVE TECHNOLOGIES. SHE IS CURRENTLY PURSUING A MASTER\'S DEGREE IN DIGITAL APPLICATIONS IN THEATRE AT THE <span class="g">CENTRAL ACADEMY OF DRAMA, CHINA</span>. HER WORK EXPLORES AUDIENCE AGENCY, EMBODIED INTERACTION, AND THE RELATIONSHIP BETWEEN PERFORMANCE, SPACE, AND TECHNOLOGY. THROUGH VIRTUAL REALITY, DIGITAL SCENOGRAPHY, AND INTERACTIVE SYSTEMS, SHE INVESTIGATES HOW AUDIENCES CAN ACTIVELY SHAPE THEIR THEATRICAL EXPERIENCES.',
+  apply: ['FALL 2027 PHD APPLICATION','ATLAS INSTITUTE','UNIVERSITY OF COLORADO BOULDER','CREATIVE TECHNOLOGY AND DESIGN'],
+  projects: [
+    {id:'becoming-dongpo',t:'BECOMING DONGPO',full:'Becoming Dongpo: Embodying Sichuan Opera Transitions in Virtual Reality',y:'2026',type:'Virtual Reality / Embodied Interaction / Digital Theatre',role:'Digital Scene Design, Digital Scene Building, Playwriting, Interaction Design',advisor:'Shan Wang',where:'Key Laboratory of Intelligent Theatre & Spatial Arts, Central Academy of Drama',
+     media:[{video:'media/dongpo.mp4',poster:'img/dongpo-poster.jpg',cap:'Demonstration video (1:42): participants in the headset move through the scenes and transitions. English subtitles.',wide:true},{src:'img/dongpo-drum.jpg',cap:'A participant strikes the virtual drum (luogu) to build an unseen battlefield through sound.'},{src:'img/dongpo-interview.jpg',cap:'Interviewing a participant from a cross-cultural background.'}],
+     gallery:[{h:'Storyboard: scenes, interactions and transitions'},
+      {src:'img/dongpo-sb01.jpg',cap:'Opening. Su Shi’s poem “First Arrival at Huangzhou,” written after his demotion.'},
+      {src:'img/dongpo-sb02.jpg',cap:'Scene 1, Home. A carved bamboo holder of copper coins: “One string a day. Reach in and see how many are left.”'},
+      {src:'img/dongpo-sb03.jpg',cap:'Interaction 1. The holder tips over and the coins spill out.'},
+      {src:'img/dongpo-sb04.jpg',cap:'Interaction 2 / Transition 1. Pao yuanchang: walking the numbered cloud markers in order stands for the journey.'},
+      {src:'img/dongpo-sb05.jpg',cap:'Scene 2, Barracks. Interaction 3 / Transition 2, luogu: “Beat the gongs and drums, call them out.”'},
+      {src:'img/dongpo-sb06.jpg',cap:'Scene 3. Interaction 4 / Transition 3, bangqiang: saying “Farmhouse” into the microphone changes the world.'},
+      {src:'img/dongpo-sb07.jpg',cap:'Scene 4, Countryside. Interaction 5 / Transition 4: a second circle walk leads into Dongpo’s state of mind.'},
+      {src:'img/dongpo-sb08.jpg',cap:'Scene 5. Interaction 6 / Transition 5: two doors, chujiang and ruxiang. Choose one and walk through.'},
+      {src:'img/dongpo-sb09.jpg',cap:'Scene 6, the martial ending reached through the chujiang door. Su Shi’s “Calming the Waves” with kaoqi, the back flags worn by a general in xiqu.'},
+      {src:'img/dongpo-sb10.jpg',cap:'Scene 7, the civil ending reached through the ruxiang door. Su Shi’s “Remembering the Past at Red Cliff” with an official’s hat.'},
+      {src:'img/dongpo-flow.jpg',cap:'Designed route through the work. Participant actions trigger programmed responses, from home to barracks, farmland and two final doors.',wide:true}],
+     sec:[['Overview',['An audience-driven VR framework that transforms the implicit spatial transitions of Sichuan opera into embodied interactions, so that viewers actively shape theatrical environments through movement and sound. Based on the Sichuan opera Dreaming of Dongpo, the work makes the participant its sole performer.']],
+          ['Research Question',['When audiences take part in a performance, how much can they actually influence what happens, and who decides the limits of that influence?']],
+          ['Creative Process',['Pao yuanchang, circular walking that signifies travel, becomes a marked loop whose completion moves the participant from Dongpo’s home to abandoned barracks.','Luogu, percussion that shapes dramatic atmosphere, becomes virtual drumming that layers soldiers’ cries and galloping horses.','Bangqiang, the offstage vocal support, becomes a spoken trigger: saying “Farmhouse” brings farmland into view.','The stage’s entrance and exit portals become two doorways leading to Dongpo’s martial and civil sides.'],'list'],
+          ['Reflection',['Participant feedback showed that agency cannot be read off what a system permits. Some people new to VR found the headset and controllers the main difficulty; others performed a gesture correctly without grasping its cultural meaning. The accompanying essay, Audience Choice and Theatrical Control in Becoming Dongpo, analyses this division of theatrical work.']]]},
+    {id:'hamlet',t:'HAMLET',full:'Interactive Monologue: Hamlet. An Interactive Exploration of Hamlet’s Inner World',y:'2025',type:'Interactive Media / Nonlinear Narrative / Virtual Environment',role:'Scene Design, Scene Building, Creative Concept, Interaction Design',credit:'Lehan Zhang and Chen Liqi, who shared the same roles',where:'Key Laboratory of Intelligent Theatre & Spatial Arts, Central Academy of Drama',
+     media:[{video:'media/hamlet.mp4',poster:'img/hamlet-poster.jpg',cap:'Demonstration video (2:25).',wide:true}],
+     gallery:[{h:'Stills'},
+      {src:'img/hamlet-01.jpg',cap:'“He is dead and gone, lady, he is dead and gone.”'},
+      {src:'img/hamlet-02.jpg',cap:'“Adieu, adieu, adieu! Remember me.”'},
+      {src:'img/hamlet-03.jpg',cap:'A staircase rising toward a lit doorway.'},
+      {src:'img/hamlet-04.jpg',cap:'“To be or not to be?”'},
+      {src:'img/hamlet-05.jpg',cap:'A chamber of swirling light and smoke.'},
+      {src:'img/hamlet-06.jpg',cap:'A white threshold.'},
+      {src:'img/hamlet-07.jpg',cap:'A corridor between walls of rock.'},
+      {src:'img/hamlet-08.jpg',cap:'“To be, or not to be, that is the question.”'}],
+     sec:[['Overview',['An interactive virtual environment that explores Hamlet’s psychological conflicts, based on the “To be or not to be” soliloquy. Participants engage with the narrative through experiential and non-linear pathways.']],
+          ['Technical Approach',['Built in TouchDesigner and Unreal Engine. Interactive mechanisms remove fixed narrative endings, so that users construct meaning through spatial exploration and decision-making.']]]},
+    {id:'langchao',t:'LANGCHAO',full:'Digital Reconstruction of Traditional Opera Costume Aesthetics (Langchao Project)',y:'2024',type:'Digital Art / Cultural Heritage / 3D Visualization',role:'Solo project: concept, particle simulation, animation and rendering',advisor:'Chen Yuan',where:'Key Laboratory of Intelligent Theatre & Spatial Arts, Central Academy of Drama',
+     media:[{video:'media/langchao1.mp4',poster:'img/langchao-1.jpg',cap:'Particle animation I (0:25), Cinema 4D.',wide:true},{video:'media/langchao2.mp4',poster:'img/langchao-2.jpg',cap:'Particle animation II (0:36), Cinema 4D.',wide:true}],
+     sec:[['Overview',['Transforms the aesthetics of traditional Chinese opera costume into digital visual forms, reinterpreting symbolic costume language through contemporary media.']],
+          ['Creative Process',['Built in Cinema 4D. Traditional Chinese opera costumes were converted into millions of particles, which were then set in motion, so that the costume begins to flow and opens into a dynamic space.']]]},
+    {id:'wukong',t:'WU · KONG',full:'Wu · Kong: An Original Fusion Theatre Production',y:'2025',type:'Fusion Theatre / Digital Scenography / Projection',role:'Digital Content Concept Art; Digital Content Production',where:'Graduate Creative Practice Production, Department of Digital Theatre, Central Academy of Drama',
+     media:[{src:'img/wukong-03.jpg',cap:'A projected field of staffs scattered across the back wall and floor.',wide:true}],
+     gallery:[{h:'Performance: digital content I helped develop, from concept art to on-stage production'},
+      {src:'img/wukong-02.jpg',cap:'A projected bamboo grove and pavilion, with vertical lines of sung text above the stage.',wide:true},
+      {src:'img/wukong-01.jpg',cap:'Two performers in xiqu martial costume against a projected burst of carved columns.'},
+      {src:'img/wukong-04.jpg',cap:'A movement sequence in front of a projected curtain of warm light and vertical text.'},
+      {src:'img/wukong-06.jpg',cap:'Production poster.',wide:true}],
+     sec:[['Overview',['Wu · Kong is the first experimental production of the Department of Digital Theatre at the Central Academy of Drama to fuse spoken drama, xiqu (Chinese opera) and quyi (storytelling and ballad singing) with digital technology. The script by Dai Jinyi was published in Drama Literature in January 2023.']],
+          ['Structure',['A play within a play, built around the idea of holding on to one’s original intention. The outer play uses spoken-drama acting close to everyday life; the inner play uses the conventions of xiqu to leap from reality into myth; quyi passages narrated in the third person link the two. Digital projection builds a visual space in which the real and the virtual coexist.']],
+          ['My Contribution',['I was part of the digital content team. For each of the scenes shown on this page I worked on the projected content from first concept art through to production on stage, together with other members of the team.']],
+          ['Production',['Performed by eight students from the Peking Opera Department, with more than ten Digital Theatre students on stage and a creative team of over twenty.']],
+          ['Credits',['Playwright: Dai Jinyi','Chief Director: Guo Yuejin','Director: Nie Zishuai','Digital Content Design: Liu Jinliang','Digital Content Concept Art and Production: Lehan Zhang, with members of the Department of Digital Theatre'],'list']]},
+    {id:'zhuang-zhou',t:'ZHUANG ZHOU DREAMS OF A BUTTERFLY',full:'Dream · Butterfly: Three Experimental Works for a New Stage Space',y:'2026',type:'Experimental Theatre / Digital Scenography / Projection',role:'Digital Content Concept Art; Digital Content Production',where:'Key Laboratory of Intelligent Theatre & Spatial Arts (Ministry of Education), Central Academy of Drama',
+     media:[{src:'img/dream-01.jpg',cap:'Shadow of Shadows. Performers rise from rings of light between two streams of haze.',wide:true}],
+     gallery:[{h:'I. Shadow of Shadows'},
+      {src:'img/dream-02.jpg',cap:'Lu Sheng and A Su tug at a shirt while their shadows act it out above them.'},
+      {src:'img/dream-03.jpg',cap:'Lu Sheng and A Su inside a projected room of rough stone.'},
+      {src:'img/dream-04.jpg',cap:'A projected corridor of light and stairs, with a shadow crossing the steps.'},
+      {src:'img/dream-05.jpg',cap:'Lu Sheng reaches into a shattering wall of glass, with figures at a banquet behind it.'},
+      {src:'img/dream-06.jpg',cap:'A floor of projected gears.',wide:true},
+      {h:'II. Play of Plays'},
+      {src:'img/dream-07.jpg',cap:'From Macbeth: a virtual character in dialogue with live actors.',wide:true},
+      {src:'img/dream-08.jpg',cap:'A projected cosmos, with the butterfly figure at the edge of the stage.'},
+      {src:'img/dream-09.jpg',cap:'A whale made of particles swims above the stage.'},
+      {src:'img/dream-10.jpg',cap:'Particles of red light fill the whole theatre, walls and ceiling included.'},
+      {src:'img/dream-11.jpg',cap:'A solo performer between two projected figures.'},
+      {h:'III. The Startled Dream in Three Realms'},
+      {src:'img/dream-12.jpg',cap:'Kunqu performers beneath a projected roof eave.'},
+      {src:'img/dream-13.jpg',cap:'Projected bamboo and lattice windows.'},
+      {src:'img/dream-14.jpg',cap:'The same setting turned red.'},
+      {src:'img/dream-15.jpg',cap:'The thrust stage seen from the audience.'}],
+     sec:[['Overview',['Dream · Butterfly is a set of three experimental works for a new kind of stage space, produced by the Key Laboratory of Intelligent Theatre & Spatial Arts (Ministry of Education, Central Academy of Drama) and the Beijing Innovation Center for the Contemporary Inheritance of Traditional Theatre. Starting from Zhuangzi’s parable of dreaming he was a butterfly, the three pieces weave reality and dream, self and other, truth and illusion into their stories. They were performed from 11 to 15 November 2026 in the thrust theatre on the Changping campus of the Central Academy of Drama.']],
+          ['Three Pieces',['Shadow of Shadows (directed by Su Na). Inspired by Zhuangzi’s dialogue between the penumbra and the shadow, live performance and spatial projection show Lu Sheng first leading his shadow, then following it after he agrees to trade shadows with a giant one, until he can no longer control even his own raised cup.','Play of Plays (directed by Nie Zishuai). A tribute to productions staged at the Central Academy of Drama. Following one actor across the stage, a virtual Macbeth speaks with live actors, the young and old Firs of The Cherry Orchard share the stage, and live actors, digital humans and a humanoid robot perform together in the musical Home. A butterfly figure and a narrator link the different times and places.','The Startled Dream in Three Realms (directed by Zhang Yang). Kunqu performance set inside projected bamboo, lattice windows and roof eaves.'],'list'],
+          ['My Contribution',['As in Wu · Kong, I was part of the digital content team, working on the projected content from first concept art through to production on stage, together with other members of the team.']],
+          ['Credits',['Directors: Su Na, Nie Zishuai, Zhang Yang','Partner: National Academy of Chinese Theatre Arts','Digital Content Concept Art and Production: Lehan Zhang, with members of the digital content team'],'list']]},
+    {id:'qingdao',t:'QINGDAO BEER MUSEUM',full:'Digital Transformation of Qingdao Beer Museum',y:'2024',type:'Spatial Design / Digital Transformation',role:'Scene Designer: on-site supervision, design development, renderings, construction drawings, plans, 3D modelling and graphic design',
+     media:[{src:'img/qd-hero.jpg',cap:'A corridor of light frames in the finished exhibition.',wide:true}],
+     gallery:[{h:'The built exhibition'},
+      {src:'img/qd-1.jpg',cap:'Display wall with framed images and barrels.'},
+      {src:'img/qd-2.jpg',cap:'Gallery with illuminated round displays and a projected floor.'},
+      {src:'img/qd-3.jpg',cap:'Exhibition room with chandeliers and wall displays.'},
+      {src:'img/qd-4.jpg',cap:'Stacked barrels and an arched doorway.'},
+      {src:'img/qd-5.jpg',cap:'A textured wall installation.',wide:true}],
+     sec:[['Overview',['Exhibition spaces for the digital transformation of the Qingdao Beer Museum. I took the design from development to build: renderings, construction drawings, plans, 3D models and graphic design, followed by on-site supervision during installation.']]]},
+    {id:'night-of-the-envoy',t:'THE NIGHT OF THE ENVOY',full:'The Night of the Envoy (Die lustige Witwe): Opera by Franz Lehár',y:'2024',type:'Opera / Stage Design Assistance',role:'Stage Design Assistant: construction drawings and liaison with the fabrication workshop',where:'Central Academy of Drama and the National Centre for the Performing Arts, with the Hungarian Symphony Orchestra',
+     media:[{src:'img/mw-hero.jpg',cap:'The Maxim’s scene: cancan dancers under neon signs.',wide:true}],
+     gallery:[{h:'Performance'},
+      {src:'img/mw-1.jpg',cap:'Curtain call.'},
+      {src:'img/mw-2.jpg',cap:'A duet in front of the neon screens of Maxim’s.'},
+      {src:'img/mw-3.jpg',cap:'Cast and orchestra together on stage.',wide:true},
+      {h:'Rehearsal and build'},
+      {src:'img/mw-4.jpg',cap:'Stage rehearsal in front of the carved panel wall.'},
+      {src:'img/mw-5.jpg',cap:'Music rehearsal with the orchestra.'},
+      {src:'img/mw-6.jpg',cap:'Installing the panel wall and lighting rig in the theatre.',wide:true}],
+     sec:[['Overview',['Franz Lehár’s operetta Die lustige Witwe (The Merry Widow), staged in Chinese as The Night of the Envoy, with a libretto by Viktor Léon and Leo Stein. It was the graduation production of the 2020 opera performance class of the Central Academy of Drama, a joint teaching production with the National Centre for the Performing Arts, and part of a programme marking 75 years of diplomatic relations between China and Hungary. It ran from 13 to 18 December 2024 in the proscenium theatre on the academy’s Changping campus.']],
+          ['Production',['Conducted by Farkas Pál, chief conductor of the Hungarian Symphony Orchestra, which played the performances. Directed by Niels Muus and Jiang Boning, with stage design by Tian Jun. The production was developed from the National Centre for the Performing Arts version directed and designed by Hugo De Ana.']],
+          ['My Contribution',['As stage design assistant, I produced construction drawings for the set and worked directly with the fabrication workshop to see them built.']]]},
+    {id:'yan-wu-hua',t:'YAN WU HUA',full:'Yan Wu Hua: Liu Shuang National Concert Tour',y:'2023',type:'National Tour Concert / Stage Design',role:'Stage Designer: stage design, on-site art supervision, renderings, construction drawings and 3D modelling',
+     media:[{src:'img/ywh-hero.jpg',cap:'Live performance on the touring stage.',wide:true}],
+     gallery:[{h:'Performance'},
+      {src:'img/ywh-1.jpg',cap:'Live performance.'},{src:'img/ywh-2.jpg',cap:'Live performance.'},
+      {src:'img/ywh-3.jpg',cap:'Live performance.'},{src:'img/ywh-4.jpg',cap:'The stage during installation.'},
+      {h:'Design renderings'},
+      {src:'img/ywh-5.jpg',cap:'Early model rendering.'},{src:'img/ywh-6.jpg',cap:'Early model rendering.'},
+      {src:'img/ywh-7.jpg',cap:'Early model rendering.'},{src:'img/ywh-8.jpg',cap:'Early model rendering.'}],
+     sec:[['Overview',['Scenography concepts and visual design schemes for a large-scale national touring concert, with technical drawings, renderings and physical models, and on-site coordination to keep the built stage consistent with the design.']]]},
+    {id:'yi-zhuan-qian-nian',t:'YI ZHUAN QIAN NIAN',y:'2023',type:'CCTV Variety Show / Stage Design',role:'Stage Designer: renderings, construction drawings, plans and 3D modelling',
+     media:[{src:'img/yzqn-hero.jpg',cap:'Rendering of the set under a night sky.',wide:true}],
+     gallery:[{h:'Renderings'},
+      {src:'img/yzqn-1.jpg',cap:'Rendering: market stall set.'},{src:'img/yzqn-2.jpg',cap:'Rendering: shelves and stall details.'},
+      {src:'img/yzqn-3.jpg',cap:'Rendering: the full set.',wide:true},
+      {h:'Models and construction drawings'},
+      {src:'img/yzqn-5.jpg',cap:'3D model of the set layout.',wide:true},
+      {src:'img/yzqn-6.jpg',cap:'Furniture and prop models.'},{src:'img/yzqn-7.jpg',cap:'Furniture models.'},
+      {src:'img/yzqn-8.jpg',cap:'Model of a market stall.',wide:true}],
+     sec:[['Overview',['Stage environments for televised dance performances under broadcast constraints, with renderings, construction drawings and spatial layouts, developed with directors and production teams to align choreography, lighting and scenography.']]]},
+    {id:'straits-of-hunger',t:'STRAITS OF HUNGER',full:'Straits of Hunger (Kiga Kaikyō): Undergraduate Graduation Design',y:'2023',type:'Stage Design / Scenography / Scale Model',role:'Set Design and Character Design',advisor:'Xinglin Liu, Huaxiang Zhang, Hui Zhang',where:'BA in Stage Design, Central Academy of Drama',
+     media:[{src:'img/hs-1.jpg',cap:'Scale model: a structure of broken timber and cloth strips, like a ship falling apart.',wide:true}],
+     gallery:[{h:'Model'},
+      {src:'img/hs-2.jpg',cap:'The model under a second lighting state.',wide:true},
+      {src:'img/hs-3.jpg',cap:'Detail: charred timber bound and patched with stitched cloth.'},
+      {src:'img/hs-4.jpg',cap:'Detail under blue light.'},
+      {h:'Character design'},
+      {src:'img/hs-5.jpg',cap:'Character design.'},
+      {src:'img/hs-6.jpg',cap:'Character design.'}],
+     sec:[['Overview',['My undergraduate graduation design, based on Straits of Hunger. The play shows the heavy aftermath a war leaves on society.']],
+          ['Design Concept',['I read that society as a ship broken into pieces. The whole set is pieced together from broken timber and strips of cloth, so that the trauma of the post-war world is visible in the material itself. The design is an anti-war statement.']]]},
+    {id:'undergrad-stage',t:'UNDERGRADUATE STAGE DESIGN',full:'Set designs for four productions, BA in Stage Design',y:'2018–2023',type:'Stage Design / Scenography',role:'Set Designer',where:'Central Academy of Drama',
+     media:[{src:'img/ug-hero.jpg',cap:'Dream of the Red Chamber: rendering.',wide:true}],
+     gallery:[{h:'Dream of the Red Chamber'},
+      {p:'I worked from the episode often called the “red and white” moment of the novel: Lin Daiyu dies at the same hour that Jia Baoyu is being married to someone else, so a funeral (white) and a wedding (red) happen at once. I built two spaces, one red and one white, that overlap and pass through each other, standing for the two lovers. The walkthrough is filmed from a first-person view moving through this intersecting, reassembled space, so the story is told to the audience through the movement itself. Advisors: Qing Jiang and Meng Zhang.'},
+      {video:'media/hlm.mp4',poster:'img/ug-hlm-poster.jpg',cap:'First-person walkthrough of the red and white spaces (5:02).',wide:true},
+      {src:'img/ug-13.jpg',cap:'Rendering.'},{src:'img/ug-14.jpg',cap:'Rendering.'},{src:'img/ug-15.jpg',cap:'Rendering.',wide:true},
+      {h:'Love of a Rhinoceros'},
+      {p:'Love of a Rhinoceros is a play about love with a wild streak, so I drew on wild, natural forms. The design starts from a honeycomb: I broke its structure apart and merged the audience with the performance area, turning the theatre into a nest that places the audience inside the show and carries the play’s wildness into the room. Advisor: Huaxiang Zhang.'},
+      {src:'img/ug-01.jpg',cap:'Rendering.'},{src:'img/ug-02.jpg',cap:'Rendering.'},{src:'img/ug-03.jpg',cap:'Rendering.'},{src:'img/ug-04.jpg',cap:'Rendering.'},
+      {src:'img/ug-rhino-m1.jpg',cap:'Scale model: front view.'},{src:'img/ug-rhino-m2.jpg',cap:'Scale model: three-quarter view.'},
+      {src:'img/ug-rhino-m3.jpg',cap:'Scale model: three-quarter view.'},{src:'img/ug-rhino-m4.jpg',cap:'Scale model: view from above.'},
+      {h:'The Dawns Here Are Quiet'},
+      {p:'The whole stage is built from steel, down to the tree trunks of the forest. The hard material of war is set against the young women soldiers at the centre of the story, and that contrast is how the design brings out the cruelty of war. Advisors: Huaxiang Zhang and Jiangtao Luo.'},
+      {src:'img/ug-dawn-01.jpg',cap:'Rendering.',wide:true},{src:'img/ug-dawn-02.jpg',cap:'Rendering.'},{src:'img/ug-dawn-03.jpg',cap:'Rendering.'},{src:'img/ug-dawn-04.jpg',cap:'Rendering.'},{src:'img/ug-dawn-05.jpg',cap:'Rendering.'},{src:'img/ug-dawn-06.jpg',cap:'Rendering.'},{src:'img/ug-dawn-07.jpg',cap:'Rendering.'},{src:'img/ug-dawn-08.jpg',cap:'Rendering.'},{src:'img/ug-dawn-09.jpg',cap:'Rendering.'},{src:'img/ug-dawn-10.jpg',cap:'Rendering.'},{src:'img/ug-dawn-11.jpg',cap:'Rendering.'},
+      {h:'Madama Butterfly'},
+      {p:'Design concept: waiting for a ship that will never come to shore. Advisor: Ming Qu.'},
+      {src:'img/ug-09.jpg',cap:'Rendering.'},{src:'img/ug-10.jpg',cap:'Rendering.'},{src:'img/ug-11.jpg',cap:'Rendering.'},{src:'img/ug-12.jpg',cap:'Rendering.'}],
+     sec:[['Overview',['Set designs for four productions made during my BA in Stage Design: Dream of the Red Chamber, the contemporary Chinese play Love of a Rhinoceros, the war drama The Dawns Here Are Quiet, and Puccini’s opera Madama Butterfly. Each moves from spatial concept to models, renderings and, for Dream of the Red Chamber, a first-person spatial walkthrough.']]]},
+  ]
+};
+</script>
+
+<script>
+{
+const S = window.SITE, $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#bio').innerHTML = S.bio;
+$('#apply').innerHTML = S.apply.map(esc).join('<br>');
+const P = S.projects, pad = i => String(i + 1).padStart(2, '0');
+
+$('#idx').innerHTML = P.map((p, i) => `<li><a href="#p-${p.id}" data-i="${i}"><span class="n">${pad(i)}</span><span class="t">${esc(p.t)}</span><span class="m">${esc(p.y)}<br>${esc(p.type.split(' / ')[0])}</span></a></li>`).join('');
+
+/* hover preview */
+const prev = $('#prev'), empty = $('#prevEmpty');
+P.forEach((p, i) => { if (p.media && p.media[0]) { const im = new Image(); im.src = p.media[0].poster || p.media[0].src; im.alt = ''; im.dataset.i = i; prev.appendChild(im); } });
+let mx = innerWidth / 2, my = innerHeight / 2, px = mx, py = my;
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+document.querySelectorAll('.idx a').forEach(a => {
+  a.addEventListener('pointerenter', () => {
+    const i = a.dataset.i; let has = false;
+    prev.querySelectorAll('img').forEach(im => { const on = im.dataset.i === i; im.classList.toggle('on', on); has = has || on; });
+    empty.classList.toggle('on', !has); prev.classList.add('on');
+  });
+});
+$('#idx').addEventListener('pointerleave', () => prev.classList.remove('on'));
+(function follow(){ px += (mx - px) * .14; py += (my - py) * .14;
+  const w = prev.offsetWidth, h = prev.offsetHeight;
+  let x = px + 28, y = py - h / 2; if (x + w > innerWidth - 12) x = px - w - 28; y = Math.max(12, Math.min(innerHeight - h - 12, y));
+  prev.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(follow); })();
+
+/* project page */
+function renderProject(i){
+  let p = P[i];
+  const meta = [['Year', p.y], ['Project Type', p.type], ['My Role', p.role || 'To be added']];
+  if (p.credit) meta.push(['Created by', p.credit]);
+  if (p.advisor) meta.push(['Advisor', p.advisor]);
+  if (p.where) meta.push(['Context', p.where]);
+  const secs = (p.sec || []).map(([h, items, kind]) => `<div class="sec"><h3>${esc(h)}</h3><div>${kind === 'list' ? '<ul>' + items.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : items.map(t => `<p>${esc(t)}</p>`).join('')}</div></div>`).join('');
+  const fig = m => m.h ? `<h3 class="mh">${esc(m.h)}</h3>` : m.p ? `<p class="mp">${esc(m.p)}</p>` : `<figure class="${m.wide ? 'wide' : ''}">${m.video ? `<video src="${esc(m.video)}" poster="${esc(m.poster || '')}" controls playsinline preload="none"></video>` : `<img src="${esc(m.src)}" alt="${esc(m.cap)}" loading="lazy">`}<figcaption>${esc(m.cap)}</figcaption></figure>`;
+  /* tidy grid: a lone image at the end of a run of paired images spans the full row */
+  const tidy = L => { if (!L) return L; L = L.map(x => ({...x})); let run = [];
+    const end = () => { if (run.length % 2) run[run.length - 1].wide = true; run = []; };
+    L.forEach(x => { if (x.h || x.p || x.wide) end(); else run.push(x); }); end(); return L; };
+  p = {...p, media: tidy(p.media), gallery: tidy(p.gallery)};
+  const media = p.media ? `<div class="media">${p.media.map(fig).join('')}</div>` : `<div class="todo">Images and videos to be added</div>`;
+  const gallery = p.gallery ? `<div class="media">${p.gallery.map(fig).join('')}</div>` : '';
+  const a = P[(i - 1 + P.length) % P.length], b = P[(i + 1) % P.length];
+  $('#pbody').innerHTML = `<h1 class="ptitle">${esc(p.t)}</h1>${p.full ? `<p class="g" style="margin:-8px 0 20px;font-size:14px">${esc(p.full)}</p>` : ''}
+    <div class="meta">${meta.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>${media}${secs}${gallery}
+    <nav class="pnav"><a href="#p-${a.id}">← ${esc(a.t)}</a><a href="#p-${b.id}">${esc(b.t)} →</a></nav>`;
+  $('#project').scrollTop = 0;
+}
+
+/* routing on #name */
+function route(){
+  document.querySelectorAll('video').forEach(x => x.pause());
+  const h = location.hash.slice(1) || 'home';
+  let v = 'home';
+  if (h === 'work') v = 'work';
+  else if (h.startsWith('p-')) { const i = P.findIndex(p => 'p-' + p.id === h); if (i >= 0) { renderProject(i); v = 'project'; } }
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  document.title = v === 'home' ? 'Lehan Zhang — Portfolio' : v === 'work' ? 'Selected Works — Lehan Zhang' : P.find(p => 'p-' + p.id === h).t + ' — Lehan Zhang';
+  window.dispatchEvent(new CustomEvent('viewchange', {detail: v}));
+}
+addEventListener('hashchange', route); route();
+}
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+<script type="module">
+const say = t => { if (t) console.warn(t); };
+let THREE, GLTFLoader;
+try { THREE = await import('three'); } catch (e) { say('3D LIBRARY FAILED TO LOAD: ' + e.message); throw e; }
+try { ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')); } catch (e) { say('MODEL LOADER FAILED: ' + e.message); }
+try {
+const host = document.getElementById('stage');
+let renderer;
+for (const opt of [{antialias:true, alpha:true}, {antialias:false, alpha:true, powerPreference:'low-power'}, {antialias:false, alpha:true, failIfMajorPerformanceCaveat:false, precision:'mediump'}]) {
+  try { renderer = new THREE.WebGLRenderer(opt); break; } catch (e) { console.warn('WebGL attempt failed', e); }
+}
+if (!renderer) { document.getElementById('fallback').style.display = 'grid'; throw new Error('WebGL unavailable'); }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 50); camera.position.set(0, 0, 6.2);
+
+/* high-contrast studio environment: white room, black bands */
+const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 512);
+const gr = g.createLinearGradient(0, 250, 0, 512); gr.addColorStop(0, '#111'); gr.addColorStop(.25, '#000'); gr.addColorStop(.6, '#9a9a9a'); gr.addColorStop(1, '#fff');
+g.fillStyle = gr; g.fillRect(0, 262, 1024, 250);
+g.fillStyle = '#000'; [[80,0,70,262],[300,40,26,200],[520,0,110,240],[760,60,40,190],[900,0,60,262]].forEach(r => g.fillRect(...r));
+g.fillStyle = '#222'; g.fillRect(0, 120, 1024, 18);
+const envTex = new THREE.CanvasTexture(c); envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace;
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(envTex).texture;
+
+const chrome = new THREE.MeshStandardMaterial({color:0xffffff, metalness:1, roughness:.08, side:THREE.DoubleSide});
+
+/* value noise */
+const hsh = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+const sm = t => t * t * (3 - 2 * t);
+function noise(x, y, z){ const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z), fx = sm(x - ix), fy = sm(y - iy), fz = sm(z - iz);
+  const L = (a, b, t) => a + (b - a) * t, n = (i, j, k) => hsh(ix + i, iy + j, iz + k);
+  return L(L(L(n(0,0,0), n(1,0,0), fx), L(n(0,1,0), n(1,1,0), fx), fy), L(L(n(0,0,1), n(1,0,1), fx), L(n(0,1,1), n(1,1,1), fx), fy), fz); }
+const G = (v, m, s) => Math.exp(-((v - m) ** 2) / (2 * s * s));
+const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/* PLACEHOLDER HEAD — replace with GLB of the real likeness later */
+function headGeo(){
+  const geo = new THREE.SphereGeometry(1, 220, 220), p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); const {x, y, z} = v, f = ss(.15, .65, z);
+    let d = 0;
+    d -= .075 * (G(x, -.27, .1) + G(x, .27, .1)) * G(y, .1, .065) * f;
+    d += .04 * (G(x, -.27, .06) + G(x, .27, .06)) * G(y, .09, .035) * f;
+    d += .03 * (G(x, -.26, .15) + G(x, .26, .15)) * G(y, .23, .045) * f;
+    d += .1 * G(x, 0, .055) * G(y, -.04, .13) * f + .05 * G(x, 0, .07) * G(y, -.17, .05) * f;
+    d += .028 * (G(x, -.075, .04) + G(x, .075, .04)) * G(y, -.19, .03) * f;
+    d -= .015 * G(x, 0, .09) * G(y, -.25, .025) * f;
+    d += .045 * G(x, 0, .12) * G(y, -.315, .032) * f + .052 * G(x, 0, .11) * G(y, -.395, .038) * f;
+    d -= .03 * G(x, 0, .11) * G(y, -.352, .012) * f;
+    d += .045 * (G(x, -.33, .13) + G(x, .33, .13)) * G(y, -.1, .12) * f;
+    let r = 1 + d, X = x * r * .72, Y = y * r * 1.0, Z = z * r * .86;
+    if (y < 0) { const t = ss(0, -1, y); X *= 1 - .36 * t ** 1.25; Z *= 1 - .14 * t; }
+    if (z < 0) Z *= 1.1;
+    Z += .05 * G(x, 0, .16) * G(y, -.83, .1) * f;
+    p.setXYZ(i, X, Y, Z);
+  }
+  geo.computeVertexNormals(); return geo;
+}
+function hairGeo(){
+  const geo = new THREE.SphereGeometry(1, 180, 180), p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); const {x, y, z} = v;
+    const line = .42 - .28 * Math.abs(x) - (z < .2 ? 1 : 0);
+    const keep = y > line && !(y < -.15);
+    const lon = Math.atan2(x, z);
+    const curl = .018 * noise(x * 7, y * 7, z * 7);
+    const r = keep ? 1.045 + curl : .9;
+    let X = x * r * .72, Y = y * r, Z = z * r * .86; if (z < 0) Z *= 1.1;
+    p.setXYZ(i, X, Y, Z);
+  }
+  geo.computeVertexNormals(); return geo;
+}
+const head = new THREE.Group();
+head.add(new THREE.Mesh(headGeo(), chrome), new THREE.Mesh(hairGeo(), chrome));
+/* ears */
+[-1, 1].forEach(s => { const e = new THREE.Mesh(new THREE.SphereGeometry(.13, 32, 32), chrome); e.scale.set(.35, 1, .7); e.position.set(s * .7, .02, -.02); head.add(e); });
+/* bun of curls */
+const bun = new THREE.Group(); bun.position.set(0, .78, -.42);
+const core = new THREE.Mesh(new THREE.SphereGeometry(.24, 48, 48), chrome); core.scale.set(1.1, .8, 1); bun.add(core);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 26; i++) {
+  const t = new THREE.Mesh(new THREE.TorusGeometry(.075 + rnd() * .04, .028, 14, 36), chrome);
+  const a = rnd() * Math.PI * 2, b = rnd() * Math.PI * .9;
+  t.position.set(Math.cos(a) * Math.sin(b) * .25, Math.cos(b) * .19, Math.sin(a) * Math.sin(b) * .24);
+  t.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6); bun.add(t);
+}
+head.add(bun);
+/* loose curly tendrils framing the face */
+function tendril(x0, y0, z0, len, side){
+  const pts = []; for (let k = 0; k <= 60; k++) { const u = k / 60, a = u * Math.PI * 2 * 5.5;
+    pts.push(new THREE.Vector3(x0 + side * .03 * u + Math.cos(a) * .035, y0 - len * u, z0 + Math.sin(a) * .035 - .05 * u)); }
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, .013, 8), chrome);
+}
+head.add(tendril(-.64, .3, .32, .62, -1), tendril(.64, .3, .32, .62, 1));
+head.scale.setScalar(1.02);
+const rig = new THREE.Group(); rig.position.y = -.12; rig.add(head); scene.add(rig);
+/* real likeness: drop models/head.glb into the site; it replaces the placeholder automatically */
+head.visible = false;
+const showHead = gl => {
+  const m = gl.scene; m.traverse(o => { if (o.isMesh) o.material = chrome; });
+  const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  m.position.sub(ctr); const k = 2.05 / sz.y; const w = new THREE.Group(); w.add(m); w.scale.setScalar(k);
+  head.clear(); head.add(w); head.visible = true;
+};
+if (GLTFLoader) fetch('models/head.txt').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(b64 => {
+  const bin = atob(b64.trim()), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  new GLTFLoader().parse(u.buffer, '', showHead, err => console.error('model parse failed', err));
+}).catch(err => console.error('model load failed', err));
+
+/* follow pointer with inertia */
+let tx = 0, ty = 0, rx = 0, ry = 0, active = true;
+const aim = (cx, cy) => { tx = (cx / innerWidth - .5) * 1.1; ty = (cy / innerHeight - .5) * .7; };
+addEventListener('pointermove', e => aim(e.clientX, e.clientY));
+addEventListener('touchmove', e => { const t = e.touches[0]; if (t) aim(t.clientX, t.clientY); }, {passive:true});
+document.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+addEventListener('blur', () => { tx = 0; ty = 0; });
+addEventListener('viewchange', e => { active = e.detail === 'home'; });
+
+function size(){ const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.position.z = w < 760 ? 13.5 : 11.2; camera.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(host); size();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  if (!active) return;
+  const t = clock.getElapsedTime();
+  const k = reduce ? 1 : .055; ry += (tx - ry) * k; rx += (ty - rx) * k;
+  /* gentle idle sway layered under the pointer-follow */
+  const swayY = reduce ? 0 : Math.sin(t * .45) * .06, swayX = reduce ? 0 : Math.sin(t * .6 + 1) * .025;
+  head.rotation.y = ry + swayY; head.rotation.x = rx + swayX;
+  /* natural floating: slow up-and-down drift */
+  rig.position.y = -.12 + (reduce ? 0 : Math.sin(t * .9) * .06);
+  /* flowing reflections: the studio slowly turns around the head */
+  if (!reduce && scene.environmentRotation) { scene.environmentRotation.y = t * .18; scene.environmentRotation.x = Math.sin(t * .23) * .12; }
+  renderer.render(scene, camera);
+});
+} catch (e) { say('3D ERROR: ' + e.message); console.error(e); }
+</script>
+</body>
+</html>
